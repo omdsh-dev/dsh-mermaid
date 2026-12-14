@@ -21,7 +21,7 @@ Development requires Node 24.9+ and pnpm 12.6.0. The runtime keeps its existing 
 - Colors and geometry use DSH design tokens. Fluent Theme is optional: `data-acrylic-wallpaper` and `data-acrylic-fluent` enable additional material and diagram styling; their absence keeps the default presentation. There is no cross-plugin source dependency.
 - Runtime labels use the document's `lang`, falling back to the browser language. Chinese (`zh*`) and English are supported. The plugin observes document language changes and listens for browser `languagechange`; controls and plugin-owned status labels update without injecting a host locale service. Mermaid's own diagnostic text is not translated.
 - Source is limited to 50,000 characters and 2,000 lines; Mermaid additionally limits graph edges. Strict rendering disables HTML labels. Adopted SVG is sanitized, but this is not a network sandbox for the Mermaid runtime.
-- A compatibility workaround temporarily disables the unanchored `:has()` selectors in DSH 0.2.2's file sidebar stylesheet while Mermaid measures text, restoring them before painting. It matches the module identity and selector shape, not build hashes, and does nothing when the target stylesheet is absent. Review `src/host-css.ts` when upgrading DSH.
+- The unanchored `:has()` selectors in DSH 0.2.2's file sidebar stylesheet make Mermaid's text measurement expensive, so rendering a large diagram on those versions may briefly freeze the page. DSH 0.2.3 fixed this in the host, and the plugin no longer works around it.
 
 ## Development
 
