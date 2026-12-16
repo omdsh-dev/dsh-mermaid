@@ -1,6 +1,6 @@
 {
   "name": "@shellraining/dsh-mermaid",
-  "version": "0.5.11",
+  "version": "0.6.0",
   "description": "Render Mermaid diagrams, switch between code and diagram views, and copy the source.",
   "type": "module",
   "license": "MIT",
@@ -13,7 +13,10 @@
   },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "platform": "web", "inject": [] }
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-renderer", "@deepseek-ai/dsh-client-ui-chat"]
+    }
   },
   "scripts": {
     "typecheck": "tsc -p tools/tsconfig.json && tsc -p tsconfig.json",
@@ -26,7 +29,7 @@
     "typescript": "7.0.2",
     "vite": "8.3.5"
   },
-  "engines": { "node": ">=22.19.0" },
+  "engines": { "dsh": ">=0.3.0-rc.1 <0.4.0", "node": ">=22.19.0" },
   "author": "shellRaining",
   "repository": {
     "type": "git",

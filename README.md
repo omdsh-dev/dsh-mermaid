@@ -12,16 +12,16 @@ dsh plugin --profile web add @shellraining/dsh-mermaid
 
 The npm name remains unchanged. Refresh the existing DSH page after installation. `web` refers to the standalone Web profile; use the desktop application's plugin manager for its managed profile.
 
-Development requires Node 24.9+ and pnpm 12.6.0. The runtime keeps its existing Node >=22.19.0 range. Integration was developed against DSH 0.2.2-rc.1, but no `engines.dsh` range is declared: installation eligibility is not a compatibility guarantee. Check the actual DSH page after a host upgrade.
+Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.4.0` (`engines.dsh`, adapted to DSH 0.3.0-rc.3). Check the actual DSH page after a host upgrade.
 
 ## Behavior and compatibility
 
+- In chat flows, `mermaid`, `mermaidjs`, and `mmd` fences register on the official `conversation.chat.markdown.fence` slot: streaming fences keep the host's native code block without interim error flashes, and settled fences mount the diagram card. Outside chat, detail documents (`[data-detail-document]`, such as plugin READMEs without a Markdown delegate) use a scoped DOM fallback that strips leading `---…---` YAML frontmatter and `%%` comments/directives before matching Mermaid 11 diagram keywords, never scanning `[data-chat-flow]`.
 - Diagrams render within 300 px of the viewport. Previously rendered diagrams remain available when scrolled away. Up to 32 results are cached for the current theme.
-- Hover or focus a block to switch views or copy its source. Touch devices show the controls without hover. Copy confirmation lasts one second.
-- Colors and geometry use DSH design tokens. Fluent Theme is optional: `data-acrylic-wallpaper` and `data-acrylic-fluent` enable additional material and diagram styling; their absence keeps the default presentation. There is no cross-plugin source dependency.
+- Hover or focus a block to switch views or copy its source. Touch devices show the controls without hover. Copy confirmation lasts one second. Controls, error banners, and diagram stages carry `data-text-interaction-exclude` so host text selection and quoting ignore diagram chrome.
+- Colors and geometry use DSH design tokens (`--dsw-radius-lg` card corners in DSH 0.3.0). Fluent Theme is optional: `data-acrylic-wallpaper` and `data-acrylic-fluent` enable additional material and diagram styling; their absence keeps the default presentation. There is no cross-plugin source dependency.
 - Runtime labels use the document's `lang`, falling back to the browser language. Chinese (`zh*`) and English are supported. The plugin observes document language changes and listens for browser `languagechange`; controls and plugin-owned status labels update without injecting a host locale service. Mermaid's own diagnostic text is not translated.
 - Source is limited to 50,000 characters and 2,000 lines; Mermaid additionally limits graph edges. Strict rendering disables HTML labels. Adopted SVG is sanitized, but this is not a network sandbox for the Mermaid runtime.
-- The unanchored `:has()` selectors in DSH 0.2.2's file sidebar stylesheet make Mermaid's text measurement expensive, so rendering a large diagram on those versions may briefly freeze the page. DSH 0.2.3 fixed this in the host, and the plugin no longer works around it.
 
 ## Development
 
@@ -33,7 +33,7 @@ pnpm pack --out artifacts/package.tgz
 pnpm pack:check artifacts/package.tgz
 ```
 
-Everything needed to build is inside this repository. Exact dependency versions and the independent lockfile replace the former monorepo catalog. `tools/build-plugin.ts` is a local copy of the original build adapter; it bundles Mermaid, creates the host ESM entry and registers the client through DSH ModuleLoader. Both source and build tools are checked with strict TypeScript 7. Generated `lib/` and archives are ignored by Git; no build occurs during consumer installation.
+Everything needed to build is inside this repository. Exact dependency versions and the independent lockfile replace the former monorepo catalog. `tools/build-plugin.ts` is a local copy of the original build adapter; it bundles Mermaid while keeping the host's `react` runtime external, creates the host ESM entry, and registers the client through DSH ModuleLoader. Both source and build tools are checked with strict TypeScript 7. Generated `lib/` and archives are ignored by Git; no build occurs during consumer installation.
 
 The repository has no test suite. Do not add or rewrite tests without explicit authorization. Type checking, builds, and archive checks do not prove browser behavior. Validate in an actual DSH profile that loads the current build; do not substitute a standalone Vite page or modify a user's profile without permission.
 
