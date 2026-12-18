@@ -12,11 +12,11 @@ dsh plugin --profile web add @shellraining/dsh-mermaid
 
 The npm name remains unchanged. Refresh the existing DSH page after installation. `web` refers to the standalone Web profile; use the desktop application's plugin manager for its managed profile.
 
-Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.4.0` (`engines.dsh`, adapted to DSH 0.3.0-rc.3). Check the actual DSH page after a host upgrade.
+Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.4.0` (`engines.dsh`, adapted to DSH 0.3.0-rc.4). Check the actual DSH page after a host upgrade.
 
 ## Behavior and compatibility
 
-- In chat flows, `mermaid`, `mermaidjs`, and `mmd` fences register on the official `conversation.chat.markdown.fence` slot: streaming fences keep the host's native code block without interim error flashes, and settled fences mount the diagram card. Outside chat, detail documents (`[data-detail-document]`, such as plugin READMEs without a Markdown delegate) use a scoped DOM fallback that strips leading `---…---` YAML frontmatter and `%%` comments/directives before matching Mermaid 11 diagram keywords, never scanning `[data-chat-flow]`.
+- In chat flows, `mermaid`, `mermaidjs`, and `mmd` fences register on the official `conversation.chat.markdown.fence` slot: streaming fences keep the host's native code block without interim error flashes, and settled fences mount the diagram card. Outside chat, non-chat Markdown surfaces without a Markdown delegate (`[data-detail-document]`, `[data-document-markdown]`, and `[data-plan-preview]`) use a scoped DOM fallback that skips blocks explicitly tagged or highlighted as another language and strips leading `---…---` YAML frontmatter and `%%` comments/directives before matching Mermaid 11 diagram keywords, never scanning `[data-chat-flow]`.
 - Diagrams render within 300 px of the viewport. Previously rendered diagrams remain available when scrolled away. Up to 32 results are cached for the current theme.
 - Hover or focus a block to switch views or copy its source. Touch devices show the controls without hover. Copy confirmation lasts one second. Controls, error banners, and diagram stages carry `data-text-interaction-exclude` so host text selection and quoting ignore diagram chrome.
 - Colors and geometry use DSH design tokens (`--dsw-radius-lg` card corners in DSH 0.3.0). Fluent Theme is optional: `data-acrylic-wallpaper` and `data-acrylic-fluent` enable additional material and diagram styling; their absence keeps the default presentation. There is no cross-plugin source dependency.

@@ -8,6 +8,7 @@ export function themeConfig(document: Document) {
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
   document.body.append(probe);
   const dark = document.body.hasAttribute('data-ds-dark-theme');
+  const fluent = document.body.hasAttribute('data-acrylic-fluent');
   function color(token: string, fallback: string) {
     probe.style.color = `var(${token},${fallback})`;
     const value = window.getComputedStyle(probe).color;
@@ -25,7 +26,9 @@ export function themeConfig(document: Document) {
   const text = color('--dsw-alias-label-primary',dark?'#eeeeee':'#222222');
   const line = color('--dsw-alias-label-tertiary',dark?'#aaaaaa':'#666666');
   const accent = color('--dsw-alias-state-business-primary',dark?'#79b8ff':'#0067c0');
-  const border = color('--dsw-alias-border-l1',dark?'#505050':'#bbbbbb');
+  // Official DSH ramps border strength from l1 (faintest) to l4 (strongest),
+  // whereas Fluent Theme assigns its crispest stroke to l1.
+  const border = color(fluent ? '--dsw-alias-border-l1' : '--dsw-alias-border-l4',dark?'#505050':'#bbbbbb');
   const fontFamily = window.getComputedStyle(document.body).fontFamily || 'sans-serif';
   probe.remove();
   return {

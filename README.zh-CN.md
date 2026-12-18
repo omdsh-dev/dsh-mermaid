@@ -12,11 +12,11 @@ dsh plugin --profile web add @shellraining/dsh-mermaid
 
 npm 包名保持不变。安装后刷新已有 DSH 页面。`web` 指独立 Web profile，桌面应用的受管 profile 请通过应用内插件管理器操作。
 
-开发需要 Node 24.9+、pnpm 12.6.0，运行时要求 Node `>=22.19.0` 与 DSH `>=0.3.0-rc.1 <0.4.0`（`engines.dsh`，已适配 DSH 0.3.0-rc.3）。升级宿主后需检查实际页面。
+开发需要 Node 24.9+、pnpm 12.6.0，运行时要求 Node `>=22.19.0` 与 DSH `>=0.3.0-rc.1 <0.4.0`（`engines.dsh`，已适配 DSH 0.3.0-rc.4）。升级宿主后需检查实际页面。
 
 ## 行为与兼容边界
 
-- 对话流中通过官方 `conversation.chat.markdown.fence` 插槽接管 `mermaid`、`mermaidjs` 和 `mmd` 代码围栏：流式输出期间直接显示宿主原生代码块，避免生成停顿时闪烁报错；定稿后切换为图表卡片。插件详情页等未挂载 Markdown 围栏委托的文档（`[data-detail-document]`）保留限定范围的 DOM 兜底，剥离前导 `---…---` YAML Frontmatter 与 `%%` 注释/指令后匹配 Mermaid 11 图表关键字，绝不扫描 `[data-chat-flow]` 对话流。
+- 对话流中通过官方 `conversation.chat.markdown.fence` 插槽接管 `mermaid`、`mermaidjs` 和 `mmd` 代码围栏：流式输出期间直接显示宿主原生代码块，避免生成停顿时闪烁报错；定稿后切换为图表卡片。插件详情页、侧栏 Markdown 文档预览与计划预览等未挂载 Markdown 围栏委托的区域（`[data-detail-document]`、`[data-document-markdown]`、`[data-plan-preview]`）保留限定范围的 DOM 兜底，排除已语法高亮或已标注其他语言的代码块，剥离前导 `---…---` YAML Frontmatter 与 `%%` 注释/指令后匹配 Mermaid 11 图表关键字，绝不扫描 `[data-chat-flow]` 对话流。
 - 图表进入视口上下 300px 附近时绘制，移出后保留。当前主题最多缓存 32 份绘图结果。
 - 悬停或聚焦图表可切换视图、复制源码，触摸设备不依赖悬停。复制成功反馈保持一秒。工具栏、报错条与画布容器标记 `data-text-interaction-exclude`，不污染宿主划词引用与选区文本。
 - 使用 DSH 设计变量（圆角对齐 0.3.0 代码块的 `--dsw-radius-lg`）。Fluent 主题可选，`data-acrylic-wallpaper` 和 `data-acrylic-fluent` 标记提供额外材质、圆角和线条适配；没有标记时保留默认呈现，不跨插件导入源码。

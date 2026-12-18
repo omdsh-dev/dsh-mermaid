@@ -136,16 +136,34 @@ function stripMermaidPrologue(source: string): string {
   }
 }
 
+const FALLBACK_DOCUMENT = '[data-detail-document], [data-document-markdown], [data-plan-preview]';
+const FALLBACK_CODE = `:is(${FALLBACK_DOCUMENT}) pre code`;
+const MERMAID_LANG = /^(?:mermaid|mermaidjs|mmd)$/i;
+
 /**
- * Fallback detector strictly scoped to `[data-detail-document]` (which has no
- * `MarkdownDelegateProvider`). Chat flow blocks use the official fence slot and
- * are never guessed from first words.
+ * Fallback detector strictly scoped to non-chat Markdown preview surfaces
+ * (`[data-detail-document]`, `[data-document-markdown]`, `[data-plan-preview]`)
+ * that have no `MarkdownDelegateProvider`. Chat flow blocks use the official
+ * fence slot and are never guessed from first words.
  */
 export function isMermaid(code: Element): boolean {
-  if (!code.closest('[data-detail-document]') || code.closest('[data-chat-flow]')) return false;
-  if (!code.closest('pre') || code.closest('[data-dsh-mmd-owned]')) return false;
+  if (!code.closest(FALLBACK_DOCUMENT) || code.closest('[data-chat-flow]')) return false;
+  const pre = code.closest('pre');
+  if (!pre || pre.classList.contains('shiki') || code.closest('[data-dsh-mmd-owned]')) return false;
   const languages = [...code.classList].filter(name => name.startsWith('language-'));
-  if (languages.length > 0) return languages.some(name => /^language-(mermaid|mermaidjs|mmd)$/i.test(name));
+  if (languages.length > 0) return languages.some(name => MERMAID_LANG.test(name.slice('language-'.length)));
+  const block = pre.closest('.md-code-block');
+  if (block && block.querySelectorAll('pre').length === 1) {
+    const infostring = block.querySelector('[data-code-block-banner] > [data-text-interaction-exclude]');
+    if (infostring) {
+      const label = infostring.textContent?.trim() ?? '';
+      if (MERMAID_LANG.test(label)) return true;
+      if (label !== '') return false;
+    } else {
+      const toolbarLang = block.querySelector('[data-code-block-banner] span')?.textContent?.trim() ?? '';
+      if (/^[a-z0-9_+#.-]+$/.test(toolbarLang) && !MERMAID_LANG.test(toolbarLang)) return false;
+    }
+  }
   const body = stripMermaidPrologue(code.textContent ?? '');
   return TYPES.has(body.match(/^([\w-]+)/)?.[1] ?? '');
 }
@@ -870,12 +888,12 @@ function createController(
     if (!(root instanceof window.Element) || root.closest('[data-dsh-mmd-owned]') || root.closest('[data-chat-flow]')) {
       return;
     }
-    if (root.closest('[data-detail-document]')) {
+    if (root.closest(FALLBACK_DOCUMENT)) {
       if (root.matches('pre code')) mountCode(root);
       root.querySelectorAll('pre code').forEach(mountCode);
       return;
     }
-    root.querySelectorAll('[data-detail-document] pre code').forEach(mountCode);
+    root.querySelectorAll(FALLBACK_CODE).forEach(mountCode);
   }
 
   const observer = new window.MutationObserver((records) => {
@@ -884,7 +902,7 @@ function createController(
     for (const record of records) {
       const element = record.target instanceof window.Element ? record.target : record.target.parentElement;
       if (!element || element.closest('[data-dsh-mmd-owned]') || element.closest('[data-chat-flow]')) continue;
-      if (element.closest('[data-detail-document]')) {
+      if (element.closest(FALLBACK_DOCUMENT)) {
         const code = element.closest('pre code');
         if (code) changed.add(code);
       }
@@ -942,7 +960,7 @@ function createController(
     attributes: true,
     attributeFilter: ['lang', 'style', 'class'],
   });
-  document.querySelectorAll('[data-detail-document] pre code').forEach(mountCode);
+  document.querySelectorAll(FALLBACK_CODE).forEach(mountCode);
 
   return {
     document,
