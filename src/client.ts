@@ -498,15 +498,11 @@ function MermaidFenceCard({ code, controller }: {
         statusText,
       ),
     ),
-    createElement(
-      'pre',
-      {
-        className: 'dsh-mmd-pre',
-        hidden: view === 'diagram',
-        ...(view === 'diagram' ? { 'data-dsh-mmd-hidden': '' } : {}),
-      },
-      createElement('code', null, code),
-    ),
+    // DSH 0.4 quotes a rendered fence from its Markdown source, but drops one
+    // whose <pre> is hidden, so the diagram view mounts no <pre> at all.
+    view === 'code'
+      ? createElement('pre', { className: 'dsh-mmd-pre' }, createElement('code', null, code))
+      : null,
   );
 }
 

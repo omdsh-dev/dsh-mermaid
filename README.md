@@ -12,13 +12,13 @@ dsh plugin --profile web add @shellraining/dsh-mermaid
 
 The npm name remains unchanged. Refresh the existing DSH page after installation. `web` refers to the standalone Web profile; use the desktop application's plugin manager for its managed profile.
 
-Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.4.0` (`engines.dsh`, adapted to DSH 0.3.0-rc.4). Check the actual DSH page after a host upgrade.
+Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.5.0` (`engines.dsh`, adapted to DSH 0.4.0-rc.1). Check the actual DSH page after a host upgrade.
 
 ## Behavior and compatibility
 
 - In chat flows, `mermaid`, `mermaidjs`, and `mmd` fences register on the official `conversation.chat.markdown.fence` slot: streaming fences keep the host's native code block without interim error flashes, and settled fences mount the diagram card. Outside chat, non-chat Markdown surfaces without a Markdown delegate (`[data-detail-document]`, `[data-document-markdown]`, and `[data-plan-preview]`) use a scoped DOM fallback that skips blocks explicitly tagged or highlighted as another language and strips leading `---…---` YAML frontmatter and `%%` comments/directives before matching Mermaid 11 diagram keywords, never scanning `[data-chat-flow]`.
 - Diagrams render within 300 px of the viewport. Previously rendered diagrams remain available when scrolled away. Up to 32 results are cached for the current theme.
-- Hover or focus a block to switch views or copy its source. Touch devices show the controls without hover. Copy confirmation lasts one second. Controls, error banners, and diagram stages carry `data-text-interaction-exclude` so host text selection and quoting ignore diagram chrome.
+- Hover or focus a block to switch views or copy its source. Touch devices show the controls without hover. Copy confirmation lasts one second. Controls, error banners, and diagram stages carry `data-text-interaction-exclude` so host text selection and quoting ignore diagram chrome. On DSH 0.4, quoting a passage that contains a diagram keeps the diagram as its Mermaid source.
 - Colors and geometry use DSH design tokens (`--dsw-radius-lg` card corners in DSH 0.3.0). Fluent Theme is optional: `data-acrylic-wallpaper` and `data-acrylic-fluent` enable additional material and diagram styling; their absence keeps the default presentation. There is no cross-plugin source dependency.
 - Runtime labels use the document's `lang`, falling back to the browser language. Chinese (`zh*`) and English are supported. The plugin observes document language changes and listens for browser `languagechange`; controls and plugin-owned status labels update without injecting a host locale service. Mermaid's own diagnostic text is not translated.
 - Source is limited to 50,000 characters and 2,000 lines; Mermaid additionally limits graph edges. Strict rendering disables HTML labels. Adopted SVG is sanitized, but this is not a network sandbox for the Mermaid runtime.
