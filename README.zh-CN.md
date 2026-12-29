@@ -12,7 +12,7 @@ dsh plugin --profile web add @shellraining/dsh-mermaid
 
 npm 包名保持不变。安装后刷新已有 DSH 页面。`web` 指独立 Web profile，桌面应用的受管 profile 请通过应用内插件管理器操作。
 
-开发需要 Node 24.9+、pnpm 12.6.0，运行时要求 Node `>=22.19.0` 与 DSH `>=0.3.0-rc.1 <0.5.0`（`engines.dsh`，已适配 DSH 0.4.0-rc.1）。升级宿主后需检查实际页面。
+开发需要 Node 24.9+、pnpm 12.6.0，运行时要求 Node `>=22.19.0` 与 DSH `>=0.3.0-rc.1 <0.5.0`（`engines.dsh`，已适配 DSH 0.4.0-rc.2）。升级宿主后需检查实际页面。
 
 ## 行为与兼容边界
 

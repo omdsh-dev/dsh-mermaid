@@ -12,7 +12,7 @@ dsh plugin --profile web add @shellraining/dsh-mermaid
 
 The npm name remains unchanged. Refresh the existing DSH page after installation. `web` refers to the standalone Web profile; use the desktop application's plugin manager for its managed profile.
 
-Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.5.0` (`engines.dsh`, adapted to DSH 0.4.0-rc.1). Check the actual DSH page after a host upgrade.
+Development requires Node 24.9+ and pnpm 12.6.0. The runtime requires Node `>=22.19.0` and DSH `>=0.3.0-rc.1 <0.5.0` (`engines.dsh`, adapted to DSH 0.4.0-rc.2). Check the actual DSH page after a host upgrade.
 
 ## Behavior and compatibility
 
